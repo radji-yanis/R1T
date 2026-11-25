@@ -209,7 +209,10 @@ export default function MatchDrawer({
                   className={styles.subscribed_card}
                 >
                   <div className={styles.subscribed_avatar}>
-                    {inscrit.avatar_id}
+                    <img
+                      src={`/avatars_sans_fond/${inscrit.avatar_id}.png`}
+                      alt="Avatar"
+                    />
                   </div>
                   <span className={styles.subscribed_pseudo}>
                     {inscrit.pseudo}
