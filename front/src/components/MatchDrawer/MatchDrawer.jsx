@@ -1,19 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode } from "swiper/modules";
 
 import BottomDrawer from "../BottomDrawer/BottomDrawer";
 import Button from "../Button/Button";
-import { useToast } from "../ToastNotification/ToastNotification";
+import { useToast } from "../ToastNotification/useToast";
 
 import { formatDate } from "../../utils";
-
 import { getRencontreById } from "../../api/rencontres";
+import { addUserInMatch, removeUserFromMatch } from "../../api/registration";
+import { useAuth } from "../../context/useAuth";
 
 import "swiper/css";
 import "swiper/css/free-mode";
 import styles from "./MatchDrawer.module.css";
-import { addUserInMatch } from "../../api/inscription";
 
 const cleanFormats = {
   foot5: [
@@ -41,62 +41,124 @@ export default function MatchDrawer({
   setOpenedDrawer,
   detailedMatchId,
   setDetailedMatchId,
+  onRegistrationChange = null,
 }) {
-  const [details, setDetails] = useState(false);
+  const [details, setDetails] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const toast = useToast();
 
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    
-    try{
-        await addUserInMatch(detailedMatchId);
-        toast.success({
-            title: "Inscription réussie",
-            message: "Rendez vous pris pour taper la balle ⚽️"
-        });
-        setOpenedDrawer(false);
-    } catch(error){
-        toast.error({
-            title: "Inscription échoué",
-            message: "Erreur temporaire"
-        })
-        console.log(error);
-        
-    } finally {
-        setSubmitting(false);
+  const toast = useToast();
+  const { user } = useAuth();
+
+  const handleOpenChange = (isOpen) => {
+    setOpenedDrawer(isOpen);
+    if (!isOpen) {
+      setDetailedMatchId(null);
     }
   };
 
-  const stickyFooter = (
-    <Button onClick={handleSubmit} disabled={submitting}>
-      Inscription
-    </Button>
-  );
+  const handleRegistration = async () => {
+    setSubmitting(true);
+    try {
+      await addUserInMatch(detailedMatchId);
+      toast.success({
+        title: "Inscription réussie",
+        message: "Rendez vous pris sur le r1t. ⚽️",
+      });
+      if (onRegistrationChange) onRegistrationChange();
+      handleOpenChange(false);
+    } catch (error) {
+      toast.error({
+        title: "Inscription échouée",
+        message: error.message,
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleUnregistration = async () => {
+    setSubmitting(true);
+    try {
+      await removeUserFromMatch(detailedMatchId);
+      toast.success({
+        title: "Désinscription réussie",
+        message: "Dommage, à la revoyure ! 👋",
+      });
+      if (onRegistrationChange) onRegistrationChange();
+      handleOpenChange(false);
+    } catch (error) {
+      toast.error({
+        title: "Désinscription échouée",
+        message: error.message,
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCancellation = () => {
+    toast.success({
+      title: "Annulation fake",
+      message: "TEST : pas d'annulation pour l'instant !",
+    });
+  };
+
+  let stickyFooter;
+  if (details?.organisateur_id === user?.id) {
+    stickyFooter = (
+      <Button onClick={handleCancellation} disabled={submitting}>
+        Annuler le match
+      </Button>
+    );
+  } else if (
+    details?.inscrits?.some((registeredUser) => registeredUser.id === user?.id)
+  ) {
+    stickyFooter = (
+      <Button onClick={handleUnregistration} disabled={submitting}>
+        Se désinscrire
+      </Button>
+    );
+  } else {
+    stickyFooter = (
+      <Button onClick={handleRegistration} disabled={submitting}>
+        S'inscrire
+      </Button>
+    );
+  }
 
   useEffect(() => {
     if (detailedMatchId === null) return;
+    let ignore = false;
 
-    (async () => {
+    async function fetchDetails() {
       try {
         const data = await getRencontreById(detailedMatchId);
-        setDetails(data);
+        if (!ignore) {
+          setDetails(data);
+          setOpenedDrawer(true);
+        }
       } catch (error) {
-        console.error(error);
-      } finally {
-        setOpenedDrawer(true);
+        if (!ignore) {
+          console.error(error);
+          toast.error({
+            title: "Erreur",
+            message: "Impossible de charger les détails du match.",
+          });
+        }
       }
-    })();
-  }, [detailedMatchId]);
+    }
 
-  useEffect(() => {
-    if (!openedDrawer && detailedMatchId !== null) setDetailedMatchId(null);
-  }, [openedDrawer]);
+    fetchDetails();
+
+    return () => {
+      ignore = true;
+    };
+  }, [detailedMatchId, setOpenedDrawer, toast]);
 
   return (
     <BottomDrawer
       open={openedDrawer}
-      setOpen={setOpenedDrawer}
+      setOpen={handleOpenChange}
       stickyFooter={stickyFooter}
     >
       {details && (

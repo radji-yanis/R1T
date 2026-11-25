@@ -62,7 +62,10 @@ function validateCreation({
 
   if (typeof titre !== "string" && titre.trim() === "") {
     errors.titre = "Le titre est obligatoire";
-  } else if (titre.trim().length < TITRE_MIN || titre.trim().length > TITRE_MAX) {
+  } else if (
+    titre.trim().length < TITRE_MIN ||
+    titre.trim().length > TITRE_MAX
+  ) {
     errors.titre = `Le titre doit faire entre ${TITRE_MIN} et ${TITRE_MAX} caractères`;
   }
 
@@ -79,14 +82,14 @@ function validateCreation({
   }
 
   const formatedDate = new Date(date);
-  if (formatedDate.toString() === 'Invalid Date') {
+  if (formatedDate.toString() === "Invalid Date") {
     errors.date = "La date est obligatoire";
   } else if (formatedDate <= new Date()) {
     errors.date = "La date est passée";
   }
 
   const date_heure = new Date(`${date} ${time}`);
-  if (date_heure.toString() === 'Invalid Date') {
+  if (date_heure.toString() === "Invalid Date") {
     errors.time = "L'heure est obligatoire";
   } else if (date_heure <= new Date()) {
     errors.time = "La date est passée";
@@ -110,7 +113,6 @@ function validateCreation({
     errors.lieu = "La longitude doit être comprise entre -180 et 180";
   }
 
-  console.log(errors);
   return errors;
 }
 

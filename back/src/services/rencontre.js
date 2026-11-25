@@ -1,5 +1,5 @@
 import * as rencontreModel from "../models/rencontre.js";
-import * as inscriptionModel from "../models/inscription.js";
+import * as inscriptionModel from "../models/registration.js";
 import { httpError } from "../utils/httpError.js";
 
 const validFormats = ["foot5", "foot7", "foot11"];
@@ -100,9 +100,12 @@ export const cancelById = async (id) => {
 
 export async function create(data) {
   const rencontre = await rencontreModel.create(data);
-  await inscriptionModel.addUserInMatch(rencontre.organisateur_id, rencontre.id);
+  await inscriptionModel.addUserInMatch(
+    rencontre.organisateur_id,
+    rencontre.id,
+  );
   return rencontre;
-};
+}
 
 export const getOrganizedByUserId = async (userId) => {
   const OrganisedMatchs = await rencontreModel.getOrganizedByUserId(userId);

@@ -6,7 +6,7 @@ import { handleErrors } from "./middlewares/errors.js";
 
 import rencontreRoutes from "./routes/rencontres.js";
 import utilisateurRoutes from "./routes/utilisateur.js";
-import inscriptionRoutes from "./routes/inscription.js";
+import { registrationRouter } from "./routes/registration.js";
 import { authRouter } from "./routes/auth.js";
 
 const app = express();
@@ -21,7 +21,7 @@ app.use(cookieParser());
 
 app.use("/api/rencontres", rencontreRoutes);
 app.use("/api/utilisateur", utilisateurRoutes);
-app.use("/api/inscription", inscriptionRoutes);
+app.use("/api/registration", registrationRouter);
 app.use('/api/auth', authRouter);
 
 app.use((req, res) => res.status(404).json({ erreur: "Route inconnue" }));
