@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth } from '../../context/useAuth.js';
 import Loader from '../Loader/Loader.jsx';
 import Navbar from '../Navbar/Navbar.jsx';
 
