@@ -1,16 +1,16 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from 'react';
 
-import BottomDrawer from "../BottomDrawer/BottomDrawer";
-import Button from "../Button/Button";
-import CustomSelect from "../CustomSelect/CustomSelect";
-import AutocompleteAdress from "../../components/AutocompleteAdress/AutocompleteAdress";
+import BottomDrawer from '../BottomDrawer/BottomDrawer';
+import Button from '../Button/Button';
+import CustomSelect from '../CustomSelect/CustomSelect';
+import AutocompleteAdress from '../../components/AutocompleteAdress/AutocompleteAdress';
 
-import { createRencontre } from "../../api/rencontres";
-import { useToast } from "../ToastNotification/useToast";
+import { createRencontre } from '../../api/rencontres';
+import { useToast } from '../ToastNotification/useToast';
 
-import formStyles from "../../form.module.css";
-import { useAuth } from "../../context/useAuth";
-import Field from "../Field/Field";
+import formStyles from '../../form.module.css';
+import { useAuth } from '../../context/useAuth';
+import Field from '../Field/Field';
 
 export default function CreateDrawer({
   openedDrawer,
@@ -34,7 +34,7 @@ export default function CreateDrawer({
     </Button>
   );
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setSubmitting(true);
 
@@ -48,8 +48,8 @@ export default function CreateDrawer({
     try {
       await createRencontre(data);
       toast.success({
-        title: "Création réussie",
-        message: "Rendez-vous sur le r1t ! 🔥",
+        title: 'Création réussie',
+        message: 'Rendez-vous sur le r1t ! 🔥',
       });
       setErrors({});
       setCityValue([]);
@@ -59,8 +59,8 @@ export default function CreateDrawer({
       if ([400, 422].includes(error.status)) {
         setErrors(error.errors);
         toast.error({
-          title: "Création échouée",
-          message: "Le formulaire contient des erreurs. 😣",
+          title: 'Création échouée',
+          message: 'Le formulaire contient des erreurs. 😣',
         });
       }
     } finally {
@@ -103,9 +103,9 @@ export default function CreateDrawer({
               name="format"
               isClassic
               options={[
-                { label: "5 contre 5", value: "foot5" },
-                { label: "7 contre 7", value: "foot7" },
-                { label: "11 contre 11", value: "foot11" },
+                { label: '5 contre 5', value: 'foot5' },
+                { label: '7 contre 7', value: 'foot7' },
+                { label: '11 contre 11', value: 'foot11' },
               ]}
             />
           </Field>
@@ -116,7 +116,7 @@ export default function CreateDrawer({
               type="date"
               error={errors.date}
               placeholder="jj/mm/aaaa"
-              min={new Date().toISOString().split("T")[0]}
+              min={new Date().toISOString().split('T')[0]}
               required
             />
             <Field

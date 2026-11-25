@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react";
-import { getRegisteredMatches } from "../api/registration";
-import { useToast } from "../components/ToastNotification/useToast";
-import { useAuth } from "../context/useAuth";
+import { useEffect, useState } from 'react';
+import { getRegisteredMatches } from '../api/registration';
+import { useToast } from '../components/ToastNotification/useToast';
+import { useAuth } from '../context/useAuth';
 
-import Header from "../components/Header/Header";
-import Card from "../components/Card/Card";
-import CreateDrawer from "../components/CreateDrawer/CreateDrawer";
-import MatchDrawer from "../components/MatchDrawer/MatchDrawer";
-import Button from "../components/Button/Button";
-import Loader from "../components/Loader/Loader";
-import SimpleMessage from "../components/SimpleMessage/SimpleMessage";
+import Header from '../components/Header/Header';
+import Card from '../components/Card/Card';
+import CreateDrawer from '../components/CreateDrawer/CreateDrawer';
+import MatchDrawer from '../components/MatchDrawer/MatchDrawer';
+import Button from '../components/Button/Button';
+import Loader from '../components/Loader/Loader';
+import SimpleMessage from '../components/SimpleMessage/SimpleMessage';
 
 export default function MesMatchs() {
   const [openedDrawer, setOpenedDrawer] = useState(false);
@@ -23,7 +23,7 @@ export default function MesMatchs() {
   const { user } = useAuth();
 
   const organizedMatches = registeredMatches.filter(
-    (match) => match.organisateur_id === user?.id,
+    match => match.organisateur_id === user?.id
   );
 
   useEffect(() => {
@@ -36,8 +36,8 @@ export default function MesMatchs() {
       } catch {
         if (!ignore) {
           toast.error({
-            title: "Erreur inattendue",
-            message: "Impossible de charger les matchs.",
+            title: 'Erreur inattendue',
+            message: 'Impossible de charger les matchs.',
           });
         }
       } finally {
@@ -59,8 +59,8 @@ export default function MesMatchs() {
       setRegisteredMatches(allMatches);
     } catch {
       toast.error({
-        title: "Erreur inattendue",
-        message: "Impossible de charger les matchs.",
+        title: 'Erreur inattendue',
+        message: 'Impossible de charger les matchs.',
       });
     } finally {
       setIsLoading(false);
@@ -79,7 +79,7 @@ export default function MesMatchs() {
             {organizedMatches.length === 0 ? (
               <SimpleMessage content="Aucun match organisé" />
             ) : (
-              organizedMatches.map((match) => (
+              organizedMatches.map(match => (
                 <Card
                   key={match.id}
                   openedDrawer={openedMatchDrawer}
@@ -104,7 +104,7 @@ export default function MesMatchs() {
             {registeredMatches.length === 0 ? (
               <SimpleMessage content="Aucun match rejoint" />
             ) : (
-              registeredMatches.map((match) => (
+              registeredMatches.map(match => (
                 <Card
                   key={match.id}
                   openedDrawer={openedMatchDrawer}

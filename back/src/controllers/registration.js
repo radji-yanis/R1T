@@ -2,13 +2,13 @@ import * as z from "zod";
 import * as registrationService from "../services/registration.js";
 import { ErrorHttp } from "../errors.js";
 
-const addUserInMatchSchema = z.object({
+const UserSchema = z.object({
   userId: z.coerce.number().positive(),
   matchId: z.coerce.number().positive(),
 });
 
 export const addUserInMatch = async (req, res) => {
-  const parsed = addUserInMatchSchema.safeParse({
+  const parsed = UserSchema.safeParse({
     userId: req.user.id,
     matchId: req.params.id,
   });
@@ -25,13 +25,8 @@ export const addUserInMatch = async (req, res) => {
   }
 };
 
-const removeUserFromMatchSchema = z.object({
-  userId: z.coerce.number().positive(),
-  matchId: z.coerce.number().positive(),
-});
-
 export const removeUserFromMatch = async (req, res) => {
-  const parsed = removeUserFromMatchSchema.safeParse({
+  const parsed = UserSchema.safeParse({
     userId: req.user.id,
     matchId: req.params.id,
   });

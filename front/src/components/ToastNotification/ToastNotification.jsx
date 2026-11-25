@@ -1,5 +1,5 @@
-import { Toast } from "@base-ui/react/toast";
-import styles from "./ToastNotification.module.css";
+import { Toast } from '@base-ui/react/toast';
+import styles from './ToastNotification.module.css';
 
 export default function ToastNotification({ children }) {
   return (
@@ -17,7 +17,7 @@ export default function ToastNotification({ children }) {
 function ToastList() {
   const { toasts } = Toast.useToastManager();
 
-  return toasts.map((toast) => (
+  return toasts.map(toast => (
     <Toast.Root
       key={toast.id}
       toast={toast}

@@ -1,7 +1,7 @@
-import { Navigate, useLocation } from "react-router";
-import { useAuth } from "../../context/useAuth";
-import Loader from "../Loader/Loader.jsx";
-import Navbar from "../Navbar/Navbar.jsx";
+import { Navigate, useLocation } from 'react-router';
+import { useAuth } from '../../context/AuthContext.jsx';
+import Loader from '../Loader/Loader.jsx';
+import Navbar from '../Navbar/Navbar.jsx';
 
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -14,7 +14,7 @@ export default function ProtectedRoute({ children }) {
     );
   }
   return (
-    <div style={{ paddingBottom: "var(--navbar-height)" }}>
+    <div style={{ paddingBottom: 'var(--navbar-height)' }}>
       {children}
       <Navbar />
     </div>

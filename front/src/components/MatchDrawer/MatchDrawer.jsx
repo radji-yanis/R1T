@@ -1,19 +1,19 @@
-import { useState, useEffect, memo } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { FreeMode } from "swiper/modules";
+import { useState, useEffect, memo } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { FreeMode } from 'swiper/modules';
 
-import BottomDrawer from "../BottomDrawer/BottomDrawer";
-import Button from "../Button/Button";
-import { useToast } from "../ToastNotification/useToast";
+import BottomDrawer from '../BottomDrawer/BottomDrawer';
+import Button from '../Button/Button';
+import { useToast } from '../ToastNotification/useToast';
 
-import { formatDate } from "../../utils";
-import { getRencontreById } from "../../api/rencontres";
-import { addUserInMatch, removeUserFromMatch } from "../../api/registration";
-import { useAuth } from "../../context/useAuth";
+import { formatDate } from '../../utils';
+import { getRencontreById } from '../../api/rencontres';
+import { addUserInMatch, removeUserFromMatch } from '../../api/registration';
+import { useAuth } from '../../context/useAuth';
 
-import "swiper/css";
-import "swiper/css/free-mode";
-import styles from "./MatchDrawer.module.css";
+import 'swiper/css';
+import 'swiper/css/free-mode';
+import styles from './MatchDrawer.module.css';
 
 const cleanFormats = {
   foot5: [
@@ -49,7 +49,7 @@ export default function MatchDrawer({
   const toast = useToast();
   const { user } = useAuth();
 
-  const handleOpenChange = (isOpen) => {
+  const handleOpenChange = isOpen => {
     setOpenedDrawer(isOpen);
     if (!isOpen) {
       setDetailedMatchId(null);
@@ -61,14 +61,14 @@ export default function MatchDrawer({
     try {
       await addUserInMatch(detailedMatchId);
       toast.success({
-        title: "Inscription réussie",
-        message: "Rendez vous pris sur le r1t. ⚽️",
+        title: 'Inscription réussie',
+        message: 'Rendez vous pris sur le r1t. ⚽️',
       });
       if (onRegistrationChange) onRegistrationChange();
       handleOpenChange(false);
     } catch (error) {
       toast.error({
-        title: "Inscription échouée",
+        title: 'Inscription échouée',
         message: error.message,
       });
     } finally {
@@ -81,14 +81,14 @@ export default function MatchDrawer({
     try {
       await removeUserFromMatch(detailedMatchId);
       toast.success({
-        title: "Désinscription réussie",
-        message: "Dommage, à la revoyure ! 👋",
+        title: 'Désinscription réussie',
+        message: 'Dommage, à la revoyure ! 👋',
       });
       if (onRegistrationChange) onRegistrationChange();
       handleOpenChange(false);
     } catch (error) {
       toast.error({
-        title: "Désinscription échouée",
+        title: 'Désinscription échouée',
         message: error.message,
       });
     } finally {
@@ -98,7 +98,7 @@ export default function MatchDrawer({
 
   const handleCancellation = () => {
     toast.success({
-      title: "Annulation fake",
+      title: 'Annulation fake',
       message: "TEST : pas d'annulation pour l'instant !",
     });
   };
@@ -111,7 +111,7 @@ export default function MatchDrawer({
       </Button>
     );
   } else if (
-    details?.inscrits?.some((registeredUser) => registeredUser.id === user?.id)
+    details?.inscrits?.some(registeredUser => registeredUser.id === user?.id)
   ) {
     stickyFooter = (
       <Button onClick={handleUnregistration} disabled={submitting}>
@@ -141,8 +141,8 @@ export default function MatchDrawer({
         if (!ignore) {
           console.error(error);
           toast.error({
-            title: "Erreur",
-            message: "Impossible de charger les détails du match.",
+            title: 'Erreur',
+            message: 'Impossible de charger les détails du match.',
           });
         }
       }
@@ -189,7 +189,7 @@ export default function MatchDrawer({
           <div
             className={styles.subscribed}
             data-base-ui-swipe-ignore
-            style={{ touchAction: "pan-y" }}
+            style={{ touchAction: 'pan-y' }}
           >
             <Swiper
               className={styles.subscribed_swiper}
@@ -201,9 +201,9 @@ export default function MatchDrawer({
                 momentumBounceRatio: 1.5,
               }}
               spaceBetween={10}
-              slidesPerView={"auto"}
+              slidesPerView={'auto'}
             >
-              {details.inscrits.map((inscrit) => (
+              {details.inscrits.map(inscrit => (
                 <SwiperSlide
                   key={inscrit.id}
                   className={styles.subscribed_card}

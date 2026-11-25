@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { register } from "../api/auth";
-import { NavLink, useNavigate } from "react-router";
+import { useState } from 'react';
+import { register } from '../api/auth';
+import { NavLink, useNavigate } from 'react-router';
 
-import { useToast } from "../components/ToastNotification/useToast";
+import { useToast } from '../components/ToastNotification/useToast';
 
-import Header from "../components/Header/Header";
-import Button from "../components/Button/Button";
-import Field from "../components/Field/Field";
-import NavTabs from "../components/NavTabs/NavTabs";
+import Header from '../components/Header/Header';
+import Button from '../components/Button/Button';
+import Field from '../components/Field/Field';
+import NavTabs from '../components/NavTabs/NavTabs';
 
-import formStyles from "../form.module.css";
+import formStyles from '../form.module.css';
 
 export default function Inscription() {
   const [errors, setErrors] = useState({});
@@ -18,7 +18,7 @@ export default function Inscription() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setSubmitting(true);
     setErrors({});
@@ -26,15 +26,15 @@ export default function Inscription() {
     const userData = Object.fromEntries(formData.entries());
     try {
       const { user } = await register(userData);
-      navigate("/connexion", {
+      navigate('/connexion', {
         state: { registered: true, email: user.email },
       });
     } catch (error) {
       if ([409, 422].includes(error.status)) {
         setErrors(error.errors);
         toast.error({
-          title: "Inscription échouée",
-          message: "Le formulaire contient des erreurs. 😣",
+          title: 'Inscription échouée',
+          message: 'Le formulaire contient des erreurs. 😣',
         });
       }
     } finally {
@@ -76,9 +76,9 @@ export default function Inscription() {
         <Button type="submit" disabled={submitting}>
           S'inscrire
         </Button>
-        <p style={{ marginTop: "1rem", textAlign: "center" }}>
-          Déjà inscrit ? passe sur{" "}
-          <NavLink to="/connexion" style={{ textDecoration: "underline" }}>
+        <p style={{ marginTop: '1rem', textAlign: 'center' }}>
+          Déjà inscrit ? passe sur{' '}
+          <NavLink to="/connexion" style={{ textDecoration: 'underline' }}>
             connexion
           </NavLink>
           .

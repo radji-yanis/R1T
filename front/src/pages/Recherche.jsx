@@ -1,17 +1,17 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router";
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router';
 
-import { useToast } from "../components/ToastNotification/useToast";
+import { useToast } from '../components/ToastNotification/useToast';
 
-import Header from "../components/Header/Header";
-import Card from "../components/Card/Card";
-import Loader from "../components/Loader/Loader";
-import SimpleMessage from "../components/SimpleMessage/SimpleMessage";
-import MatchDrawer from "../components/MatchDrawer/MatchDrawer";
-import Filters from "../components/Filters/Filters";
+import Header from '../components/Header/Header';
+import Card from '../components/Card/Card';
+import Loader from '../components/Loader/Loader';
+import SimpleMessage from '../components/SimpleMessage/SimpleMessage';
+import MatchDrawer from '../components/MatchDrawer/MatchDrawer';
+import Filters from '../components/Filters/Filters';
 
-import { getRencontres } from "../api/rencontres";
-import { useAuth } from "../context/useAuth";
+import { getRencontres } from '../api/rencontres';
+import { useAuth } from '../context/useAuth';
 
 export default function Recherche() {
   const [rencontres, setRencontres] = useState([]);
@@ -29,7 +29,7 @@ export default function Recherche() {
   useEffect(() => {
     if (connected) {
       toast.success({
-        title: "Connexion réussie",
+        title: 'Connexion réussie',
         message: `Bienvenue à toi, ${user.pseudo} ! 🫡`,
       });
     }
@@ -46,8 +46,8 @@ export default function Recherche() {
         setRencontres(data);
       } catch {
         toast.error({
-          title: "Erreur inattendue",
-          message: "Impossible de charger les matchs.",
+          title: 'Erreur inattendue',
+          message: 'Impossible de charger les matchs.',
         });
       } finally {
         setChargementRencontres(false);
@@ -66,9 +66,9 @@ export default function Recherche() {
         setDetailedMatchId={setDetailedMatchId}
       />
       {rencontres.length !== 0 && (
-        <div style={{ marginBottom: "0.5em" }}>
-          {rencontres.length}{" "}
-          {rencontres.length > 1 ? "rencontres trouvées" : "rencontre trouvée"}
+        <div style={{ marginBottom: '0.5em' }}>
+          {rencontres.length}{' '}
+          {rencontres.length > 1 ? 'rencontres trouvées' : 'rencontre trouvée'}
         </div>
       )}
       {chargementRencontres ? (
@@ -77,7 +77,7 @@ export default function Recherche() {
         <SimpleMessage content="Aucune rencontre trouvée." />
       ) : (
         <section className="cards">
-          {rencontres.map((rencontre) => (
+          {rencontres.map(rencontre => (
             <Card
               key={rencontre.id}
               openedDrawer={openedMatchDrawer}

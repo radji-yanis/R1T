@@ -1,15 +1,15 @@
-import { useState, useEffect } from "react";
-import { NavLink, useNavigate, useLocation } from "react-router";
+import { useState, useEffect } from 'react';
+import { NavLink, useNavigate, useLocation } from 'react-router';
 
-import { useToast } from "../components/ToastNotification/useToast";
-import { useAuth } from "../context/useAuth";
+import { useToast } from '../components/ToastNotification/useToast';
+import { useAuth } from '../context/useAuth';
 
-import Header from "../components/Header/Header";
-import Button from "../components/Button/Button";
-import Field from "../components/Field/Field";
-import NavTabs from "../components/NavTabs/NavTabs";
+import Header from '../components/Header/Header';
+import Button from '../components/Button/Button';
+import Field from '../components/Field/Field';
+import NavTabs from '../components/NavTabs/NavTabs';
 
-import formStyles from "../form.module.css";
+import formStyles from '../form.module.css';
 
 export default function Connection() {
   const [errors, setErrors] = useState({});
@@ -19,21 +19,21 @@ export default function Connection() {
   const { login } = useAuth();
   const location = useLocation();
   const registered = location.state?.registered ?? false;
-  const email = location.state?.email ?? "";
-  const from = location.state?.from ?? "/";
+  const email = location.state?.email ?? '';
+  const from = location.state?.from ?? '/';
 
   useEffect(() => {
     if (registered) {
       toast.success({
-        title: "Inscription réussie",
-        message: "A présent, connecte toi ! 🤗",
+        title: 'Inscription réussie',
+        message: 'A présent, connecte toi ! 🤗',
       });
     }
   }, []);
 
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setSubmitting(true);
     setErrors({});
@@ -46,8 +46,8 @@ export default function Connection() {
       if ([401, 422].includes(error.status)) {
         setErrors(error.errors);
         toast.error({
-          title: "Connexion échouée",
-          message: "Le formulaire contient des erreurs. 😣",
+          title: 'Connexion échouée',
+          message: 'Le formulaire contient des erreurs. 😣',
         });
       }
     } finally {
@@ -83,9 +83,9 @@ export default function Connection() {
         <Button type="submit" disabled={submitting}>
           Se connecter
         </Button>
-        <p style={{ marginTop: "1rem", textAlign: "center" }}>
-          Pas encore de compte ? passe sur{" "}
-          <NavLink to="/inscription" style={{ textDecoration: "underline" }}>
+        <p style={{ marginTop: '1rem', textAlign: 'center' }}>
+          Pas encore de compte ? passe sur{' '}
+          <NavLink to="/inscription" style={{ textDecoration: 'underline' }}>
             inscription
           </NavLink>
           .
