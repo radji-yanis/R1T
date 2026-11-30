@@ -4,7 +4,6 @@ import * as User from "../models/utilisateur.js";
 import { ErrorHttp } from "../errors.js";
 
 const HASH_COUNT = 10;
-const SESSION_DURATION = "2h";
 
 export async function register({
   email,
@@ -66,6 +65,7 @@ export async function connect({ email, password }) {
     process.env.JWT_SECRET,
     { expiresIn: "2h" },
   );
+  // eslint-disable-next-line no-unused-vars
   const { mot_de_passe_hash, ...publicUser } = user;
   return [publicUser, token];
 }

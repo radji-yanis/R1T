@@ -4,19 +4,8 @@ import { ErrorHttp } from "../errors.js";
 const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_AGE = 2 * 60 * 60 * 1000;
-const VALID_STYLES = [
-  "renard_surfaces",
-  "magicien",
-  "muraille",
-  "dernier_rempart",
-  "artificier",
-];
 
-function validateRegistration({
-  email,
-  pseudo,
-  password,
-}) {
+function validateRegistration({ email, pseudo, password }) {
   const errors = {};
   if (typeof pseudo !== "string" || pseudo.trim() === "") {
     errors.pseudo = "Le pseudo est obligatoire";

@@ -33,12 +33,13 @@ export const getAll = async ({ format, period, lat, lng, radius }) => {
     switch (period) {
       case "jour":
         break;
-      case "semaine":
+      case "semaine": {
         const jour = (debut.getDay() + 6) % 7;
         debut.setDate(debut.getDate() - jour);
         fin.setTime(debut.getTime());
         fin.setDate(debut.getDate() + 6);
         break;
+      }
       case "mois":
         debut.setDate(1);
         fin.setFullYear(debut.getFullYear(), debut.getMonth() + 1, 0);
@@ -100,9 +101,12 @@ export const cancelById = async (id) => {
 
 export async function create(data) {
   const rencontre = await rencontreModel.create(data);
-  await inscriptionModel.addUserInMatch(rencontre.organisateur_id, rencontre.id);
+  await inscriptionModel.addUserInMatch(
+    rencontre.organisateur_id,
+    rencontre.id,
+  );
   return rencontre;
-};
+}
 
 export const getOrganizedByUserId = async (userId) => {
   const OrganisedMatchs = await rencontreModel.getOrganizedByUserId(userId);
