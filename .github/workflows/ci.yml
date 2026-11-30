@@ -1,0 +1,38 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test-back:
+    defaults:
+      run:
+        working-directory: ./back
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ./back/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  test-front:
+    defaults:
+      run:
+        working-directory: ./front
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ./front/package-lock.json
+      - run: npm ci
+      - name: lint
+        run: npm run lint
+        continue-on-error: true
+      - run: npm test
+      - run: npm run build
