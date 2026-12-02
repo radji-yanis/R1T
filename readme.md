@@ -2,6 +2,8 @@
 
 > **R1T** est une plateforme mobile-first conçue pour la communauté du football amateur (street football, city-stades, Five). Elle permet de trouver, rejoindre et organiser des matchs en un clin d’œil, sans les tracas de logistique habituels.
 
+[![CI](https://github.com/radji-yanis/R1T/actions/workflows/ci.yml/badge.svg)](https://github.com/radji-yanis/R1T/actions/workflows/ci.yml)
+
 ---
 
 ## Contexte & Objectif
