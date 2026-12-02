@@ -33,12 +33,13 @@ export const getAll = async ({ format, period, lat, lng, radius }) => {
     switch (period) {
       case "jour":
         break;
-      case "semaine":
+      case "semaine": {
         const jour = (debut.getDay() + 6) % 7;
         debut.setDate(debut.getDate() - jour);
         fin.setTime(debut.getTime());
         fin.setDate(debut.getDate() + 6);
         break;
+      }
       case "mois":
         debut.setDate(1);
         fin.setFullYear(debut.getFullYear(), debut.getMonth() + 1, 0);

@@ -1,5 +1,6 @@
 import { ErrorHttp } from "../errors.js";
 
+  // eslint-disable-next-line no-unused-vars
 export function handleErrors(err, req, res, next) {
   if (err instanceof ErrorHttp) {
     return res
