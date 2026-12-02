@@ -11,7 +11,22 @@ services:
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
-      - r1t-data:/var/lib/postgresql/data
+      # - r1t-data:/var/lib/postgresql/data
+      - r1t-data:/var/lib/postgresql
+      - ./db:/docker-entrypoint-initdb.d:ro
+
+  db-test:
+    image: postgres:16
+    container_name: r1t-db-test
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}_test
+    ports:
+      - "${DB_DEV_PORT:-5433}:5432"
+    volumes:
+      # - r1t-test-data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
 
 volumes:
   r1t-data:
