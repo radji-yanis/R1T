@@ -6,15 +6,17 @@ import CustomSelect from '../CustomSelect/CustomSelect';
 import AutocompleteAdress from '../../components/AutocompleteAdress/AutocompleteAdress';
 
 import { createRencontre } from '../../api/rencontres';
-import { useToast } from '../ToastNotification/ToastNotification';
+import { useToast } from '../ToastNotification/useToast';
 
 import formStyles from '../../form.module.css';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import Field from '../Field/Field';
-import { useEffect } from 'react';
 
-export default function CreateDrawer(props) {
-  const { openedDrawer, setOpenedDrawer, setMatchCreated } = props;
+export default function CreateDrawer({
+  openedDrawer,
+  setOpenedDrawer,
+  onMatchCreated,
+}) {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -51,7 +53,7 @@ export default function CreateDrawer(props) {
       });
       setErrors({});
       setCityValue([]);
-      setMatchCreated(true);
+      onMatchCreated();
       setOpenedDrawer(false);
     } catch (error) {
       if ([400, 422].includes(error.status)) {

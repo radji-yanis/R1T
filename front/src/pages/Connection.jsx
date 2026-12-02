@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router';
 
-import { useToast } from '../components/ToastNotification/ToastNotification';
-import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/ToastNotification/useToast';
+import { useAuth } from '../context/useAuth';
 
 import Header from '../components/Header/Header';
 import Button from '../components/Button/Button';

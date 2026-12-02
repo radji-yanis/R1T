@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth } from '../../context/useAuth';
 import Loader from '../Loader/Loader.jsx';
 
 export default function GuestRoute({ children }) {

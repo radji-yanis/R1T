@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { register } from '../api/auth';
 import { NavLink, useNavigate } from 'react-router';
 
-import { useToast } from '../components/ToastNotification/ToastNotification';
+import { useToast } from '../components/ToastNotification/useToast';
 
 import Header from '../components/Header/Header';
 import Button from '../components/Button/Button';

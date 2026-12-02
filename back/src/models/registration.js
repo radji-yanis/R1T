@@ -1,14 +1,23 @@
 import { pool } from "../db.js";
 
-export const addUserInMatch = async (utilisateur_id, rencontre_id) => {
+export const addUserInMatch = async (userId, matchId) => {
   await pool.query(
     `INSERT INTO inscription_rencontre (utilisateur_id, rencontre_id) 
         VALUES ($1, $2)`,
-    [utilisateur_id, rencontre_id],
+    [userId, matchId],
   );
 };
 
-export const getNotOrganizedMatchsByUserId = async (utilisateur_id) => {
+export const removeUserFromMatch = async (userId, matchId) => {
+  const result = await pool.query(
+    `DELETE FROM inscription_rencontre
+     WHERE utilisateur_id = $1 AND rencontre_id = $2`,
+    [userId, matchId],
+  );
+  return result.rowCount > 0;
+};
+
+export const getMatchesByUserId = async (userId) => {
   const result = await pool.query(
     `SELECT
       rencontre.*,
@@ -23,11 +32,10 @@ export const getNotOrganizedMatchsByUserId = async (utilisateur_id) => {
     ) AS inscrits
       ON rencontre.id = inscrits.rencontre_id
     WHERE ir.utilisateur_id = $1
-      AND rencontre.organisateur_id != $1
       AND rencontre.statut != 'annulee'
       AND rencontre.date_heure >= NOW()
     ORDER BY rencontre.date_heure`,
-    [utilisateur_id],
+    [userId],
   );
   return result.rows;
 };
