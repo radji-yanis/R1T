@@ -8,6 +8,10 @@ jobs:
       run:
         working-directory: ./back
     runs-on: ubuntu-latest
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: r1t
+      DB_PASSWORD: ci_password
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -15,6 +19,17 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: ./back/package-lock.json
+
+      - name: Start test database
+        run: docker compose up -d db-test
+        env:
+          DB_NAME: r1t
+
+      - name: Wait for Postgres
+        run: until docker compose exec -T db-test pg_isready -h 127.0.0.1 -U r1t; do sleep 1; done
+        env:
+          DB_NAME: r1t
+
       - run: npm ci
       - run: npm run lint
       - run: npm test

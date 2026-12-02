@@ -1,7 +1,7 @@
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router';
 
-import { useToast } from '../components/ToastNotification/ToastNotification';
+import { useToast } from '../components/ToastNotification/useToast';
 
 import Header from '../components/Header/Header';
 import Card from '../components/Card/Card';
@@ -11,7 +11,7 @@ import MatchDrawer from '../components/MatchDrawer/MatchDrawer';
 import Filters from '../components/Filters/Filters';
 
 import { getRencontres } from '../api/rencontres';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function Recherche() {
   const [rencontres, setRencontres] = useState([]);
@@ -44,8 +44,11 @@ export default function Recherche() {
       try {
         const data = await getRencontres(filters);
         setRencontres(data);
-      } catch (error) {
-        toast.error('Impossible de charger les matchs.');
+      } catch {
+        toast.error({
+          title: 'Erreur inattendue',
+          message: 'Impossible de charger les matchs.',
+        });
       } finally {
         setChargementRencontres(false);
       }

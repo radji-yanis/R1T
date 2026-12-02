@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: "npm" # quel gestionnaire de paquets
+    directory: "/backend" # où se trouve le package.json
+    schedule:
+      interval: "weekly" # une vérification par semaine (le lundi par défaut)
+  - package-ecosystem: "npm" # quel gestionnaire de paquets
+    directory: "/frontend" # où se trouve le package.json
+    schedule:
+      interval: "weekly"

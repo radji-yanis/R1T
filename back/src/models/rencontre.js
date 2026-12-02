@@ -54,7 +54,7 @@ export const getAll = async (format, dateDebut, dateFin, lat, lng, radius) => {
 
 export const getById = async (id) => {
   const { rows } = await pool.query(
-    `SELECT rencontre.id, rencontre.titre, rencontre.description, rencontre.lieu, rencontre.date_heure, rencontre.format, rencontre.statut, 
+    `SELECT rencontre.id, rencontre.titre, rencontre.description, rencontre.lieu, rencontre.date_heure, rencontre.format, rencontre.statut, rencontre.organisateur_id, 
         COUNT(inscription_rencontre.utilisateur_id) AS nb_inscrits
         FROM rencontre
         LEFT JOIN inscription_rencontre ON rencontre.id = inscription_rencontre.rencontre_id
@@ -116,9 +116,9 @@ export async function create({
       longitude,
     ],
   );
-  
+
   return rows[0];
-};
+}
 
 export const getOrganizedByUserId = async (userId) => {
   const { rows } = await pool.query(

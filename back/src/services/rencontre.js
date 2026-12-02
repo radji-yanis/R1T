@@ -1,5 +1,5 @@
 import * as rencontreModel from "../models/rencontre.js";
-import * as inscriptionModel from "../models/inscription.js";
+import * as inscriptionModel from "../models/registration.js";
 import { httpError } from "../utils/httpError.js";
 
 const validFormats = ["foot5", "foot7", "foot11"];
