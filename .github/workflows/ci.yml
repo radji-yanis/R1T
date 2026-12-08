@@ -13,7 +13,6 @@ jobs:
       DB_PORT: 5433
       DB_USER: r1t
       DB_PASSWORD: ci_password
-      DB_NAME: r1t_test
     steps:
       - uses: actions/checkout@v7
 
@@ -25,6 +24,8 @@ jobs:
 
       - name: Start test database
         run: docker compose up -d db-test
+        env:
+          DB_NAME: r1t
 
       - name: Wait for Postgres
         run: until docker compose exec -T db-test pg_isready -h 127.0.0.1 -U r1t -d r1t_test; do sleep 1; done
@@ -33,6 +34,8 @@ jobs:
 
       - name: Run tests
         run: npm test -- --run
+        env:
+          DB_NAME: r1t_test
 
       - run: npm audit --audit-level=high
 
