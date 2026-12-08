@@ -7,8 +7,11 @@ import rencontreRoutes from "./routes/rencontres.js";
 import utilisateurRoutes from "./routes/utilisateur.js";
 import { registrationRouter } from "./routes/registration.js";
 import { authRouter } from "./routes/auth.js";
+import helmet from "helmet";
 
 const app = express();
+
+app.use(helmet());
 
 app.use(express.json());
 app.use(
