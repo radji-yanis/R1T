@@ -63,10 +63,10 @@ export async function connection(req, res) {
   });
 
   res.cookie("token", token, {
-    maxAge: MAX_AGE,
     httpOnly: true,
-    // secure: true,
-    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: MAX_AGE,
   });
 
   res.status(200).json({ user });
@@ -80,8 +80,8 @@ export async function me(req, res) {
 export async function disconnect(req, res) {
   res.clearCookie("token", {
     httpOnly: true,
-    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   });
   res.status(204).end();
 }
