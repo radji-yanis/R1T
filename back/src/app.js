@@ -1,6 +1,9 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import fs from "node:fs";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
 import { handleErrors } from "./middlewares/errors.js";
 
 import rencontreRoutes from "./routes/rencontres.js";
@@ -9,6 +12,8 @@ import { registrationRouter } from "./routes/registration.js";
 import { authRouter } from "./routes/auth.js";
 import helmet from "helmet";
 
+
+const openapi = YAML.parse(fs.readFileSync("./docs/openapi.yaml", "utf8"));
 const app = express();
 
 app.use(helmet());
@@ -26,6 +31,7 @@ app.use("/api/rencontres", rencontreRoutes);
 app.use("/api/utilisateur", utilisateurRoutes);
 app.use("/api/registration", registrationRouter);
 app.use("/api/auth", authRouter);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 
 app.use((req, res) => res.status(404).json({ erreur: "Route inconnue" }));
 app.use(handleErrors); // toujours en dernier
