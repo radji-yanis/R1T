@@ -6,6 +6,7 @@
   "scripts": {
     "lint": "eslint .",
     "test": "vitest",
+    "start": "node src/index.js",
     "dev": "nodemon src/index.js"
   },
   "keywords": [],
@@ -19,6 +20,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.4",
     "express": "^5.2.1",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.0",
     "swagger-ui-express": "^5.0.1",
@@ -32,5 +34,8 @@
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8"
   }
 }
