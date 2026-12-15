@@ -43,7 +43,6 @@ export default function CreateDrawer({
     data.lieu = cityValue[0];
     data.longitude = Number(cityValue[1]);
     data.latitude = Number(cityValue[2]);
-    data.organisateur_id = user.id;
 
     try {
       await createRencontre(data);
