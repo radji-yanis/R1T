@@ -37,6 +37,12 @@ export function createRencontre(data) {
   });
 }
 
+export function cancelRencontre(id) {
+  return call(`/rencontres/${id}/cancel/`,{
+    method: 'PUT',
+  });
+}
+
 export async function getOrganizedMatches(userId) {
   const response = await fetch(`${BASE_URL}/rencontres/organisateur/${userId}`);
 

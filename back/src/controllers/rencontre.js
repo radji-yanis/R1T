@@ -31,14 +31,15 @@ export const getById = async (req, res, next) => {
 };
 
 export const cancelById = async (req, res, next) => {
-  const id = req.params.id;
   try {
-    const rencontre = await rencontreService.cancelById(id);
-    res
-      .status(200)
-      .json({ message: "Match cancelled successfully", rencontre });
-  } catch (err) {
-    next(err);
+    const matchId = req.params.id;
+    const userId = req.user.id;
+
+    await rencontreService.cancelMatchById(matchId, userId);
+
+    return res.status(200).json({ message: 'Match annulé' });
+  } catch (error) {
+    next(error); 
   }
 };
 
