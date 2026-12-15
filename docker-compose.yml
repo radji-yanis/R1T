@@ -1,0 +1,87 @@
+name: r1t
+
+services:
+  db:
+    image: postgres:16
+    container_name: r1t-db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      # - r1t-data:/var/lib/postgresql/data
+      - r1t-pgdata:/var/lib/postgresql/data
+      - ./back/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  back:
+    init: true
+    build: ./back
+    image: r1t-back:dev
+    container_name: r1t-back
+    env_file:
+      - path: ./back/.env
+        required: false
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  front:
+    init: true
+    build: ./front
+    image: r1t-front:dev
+    container_name: r1t-front
+    ports:
+      - "5173:5173"
+    depends_on:
+      back:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5173').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  db-test:
+    image: postgres:16
+    container_name: r1t-db-test
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}_test
+    ports:
+      - "${DB_DEV_PORT:-5433}:5432"
+    volumes:
+      # - r1t-test-data:/var/lib/postgresql/data
+      - ./back/db:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  r1t-pgdata:

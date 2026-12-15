@@ -8,6 +8,8 @@ import utilisateurRoutes from "./routes/utilisateur.js";
 import { registrationRouter } from "./routes/registration.js";
 import { authRouter } from "./routes/auth.js";
 
+import { pool } from "./db.js";
+
 const app = express();
 
 app.use(express.json());
@@ -23,6 +25,15 @@ app.use("/api/rencontres", rencontreRoutes);
 app.use("/api/utilisateur", utilisateurRoutes);
 app.use("/api/registration", registrationRouter);
 app.use("/api/auth", authRouter);
+
+app.get("/health", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.status(200).json({ status: "ok" });
+  } catch {
+    res.status(503).json({ status: "error" });
+  }
+});
 
 app.use((req, res) => res.status(404).json({ erreur: "Route inconnue" }));
 app.use(handleErrors); // toujours en dernier
