@@ -23,7 +23,6 @@ export default function CreateDrawer({
   const [cityValue, setCityValue] = useState([]);
   const formRef = useRef(null);
   const toast = useToast();
-  const { user } = useAuth();
 
   const stickyFooter = (
     <Button
