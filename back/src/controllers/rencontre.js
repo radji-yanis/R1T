@@ -31,14 +31,15 @@ export const getById = async (req, res, next) => {
 };
 
 export const cancelById = async (req, res, next) => {
-  const id = req.params.id;
   try {
-    const rencontre = await rencontreService.cancelById(id);
-    res
-      .status(200)
-      .json({ message: "Match cancelled successfully", rencontre });
-  } catch (err) {
-    next(err);
+    const matchId = req.params.id;
+    const userId = req.user.id;
+
+    await rencontreService.cancelMatchById(matchId, userId);
+
+    return res.status(200).json({ message: 'Match annulé' });
+  } catch (error) {
+    next(error); 
   }
 };
 
@@ -129,7 +130,7 @@ export async function create(req, res) {
     format: body.format.trim().toLowerCase(),
     date_heure: new Date(`${body.date} ${body.time}`),
     description: body.description?.trim() || null,
-    organisateur_id: body.organisateur_id,
+    organisateur_id: req.user.id,
     latitude: Number(body.latitude),
     longitude: Number(body.longitude),
   });

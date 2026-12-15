@@ -7,7 +7,7 @@ import Button from '../Button/Button';
 import { useToast } from '../ToastNotification/useToast';
 
 import { formatDate } from '../../utils';
-import { getRencontreById } from '../../api/rencontres';
+import { cancelRencontre, getRencontreById } from '../../api/rencontres';
 import { addUserInMatch, removeUserFromMatch } from '../../api/registration';
 import { useAuth } from '../../context/useAuth';
 
@@ -96,11 +96,22 @@ export default function MatchDrawer({
     }
   };
 
-  const handleCancellation = () => {
-    toast.success({
-      title: 'Annulation fake',
-      message: "TEST : pas d'annulation pour l'instant !",
-    });
+  const handleCancellation = async () => {
+    setSubmitting(true);
+    try {
+      await cancelRencontre(detailedMatchId);
+      toast.success({
+        title: 'Annulation de match réussie',
+        message: 'Ton match a bien disparu des radars',
+      });
+    } catch (error) {
+      toast.error({
+        title: 'Annulation de match échouée',
+        message: error.message,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   let stickyFooter;

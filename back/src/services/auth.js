@@ -40,9 +40,11 @@ export async function register({ email, pseudo, password }) {
 
 export async function connect({ email, password }) {
   const user = await User.findByEmail(email);
+  const ERROR = "Email ou mot de passe incorrect"
   if (!user) {
-    throw new ErrorHttp(401, "Aucun compte n'est associé a cet email", {
-      email: "Aucun compte n'est associé à cet email",
+    throw new ErrorHttp(401, ERROR, {
+      email: ERROR,
+      password: ERROR
     });
   }
   const matchingPassword = await bcrypt.compare(
@@ -50,9 +52,10 @@ export async function connect({ email, password }) {
     user.mot_de_passe_hash,
   );
   if (!matchingPassword) {
-    throw new ErrorHttp(401, "Le mot de passe est incorrect", {
-      password: "Mot de passe incorrect",
-    });
+    throw new ErrorHttp(401, ERROR, {
+      password: ERROR,
+      email: ERROR
+    } );
   }
   const token = jwt.sign(
     {
