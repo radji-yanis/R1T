@@ -1,16 +1,23 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import fs from "node:fs";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
 import { handleErrors } from "./middlewares/errors.js";
 
 import rencontreRoutes from "./routes/rencontres.js";
 import utilisateurRoutes from "./routes/utilisateur.js";
 import { registrationRouter } from "./routes/registration.js";
 import { authRouter } from "./routes/auth.js";
+import helmet from "helmet";
 
 import { pool } from "./db.js";
 
+const openapi = YAML.parse(fs.readFileSync("./docs/openapi.yaml", "utf8"));
 const app = express();
+
+app.use(helmet());
 
 app.use(express.json());
 app.use(
@@ -25,6 +32,7 @@ app.use("/api/rencontres", rencontreRoutes);
 app.use("/api/utilisateur", utilisateurRoutes);
 app.use("/api/registration", registrationRouter);
 app.use("/api/auth", authRouter);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 
 app.get("/health", async (req, res) => {
   try {

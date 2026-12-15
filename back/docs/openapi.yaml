@@ -1,0 +1,462 @@
+openapi: 3.0.3
+info:
+  title: R1T API
+  version: 1.0.0
+  description: API for finding and registering to football matches.
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Auth
+  - name: Rencontres
+  - name: Registration
+  - name: Utilisateur
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+
+  schemas:
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Données invalides
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            email: L'email n'a pas un format valide
+    Error:
+      type: object
+      properties:
+        erreur:
+          type: string
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        pseudo: { type: string }
+        email: { type: string }
+        style: { type: string }
+        avatar_id: { type: integer }
+    Rencontre:
+      type: object
+      properties:
+        id: { type: integer }
+        titre: { type: string }
+        lieu: { type: string }
+        format:
+          type: string
+          enum: [foot5, foot7, foot11]
+        date_heure: { type: string, format: date-time }
+        description: { type: string, nullable: true }
+        organisateur_id: { type: integer }
+        latitude: { type: number }
+        longitude: { type: number }
+        statut:
+          type: string
+          example: ouverte
+        date_creation: { type: string, format: date-time }
+        nb_inscrits:
+          type: string
+          description: Number of registered players (returned as a string for now).
+          example: '1'
+
+  responses:
+    Unauthorized:
+      description: Not authenticated (missing or invalid token)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflict (for example already registered or match full)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Invalid:
+      description: Invalid data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+
+paths:
+  # ---------- Auth ----------
+  /api/auth/registration:
+    post:
+      tags: [Auth]
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pseudo, email, password]
+              properties:
+                pseudo:
+                  type: string
+                  minLength: 4
+                  maxLength: 20
+                  example: yanis
+                email:
+                  type: string
+                  format: email
+                  example: yanis@example.com
+                password:
+                  type: string
+                  minLength: 8
+                  example: motdepasse123
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+
+  /api/auth/connection:
+    post:
+      tags: [Auth]
+      summary: Log in (sets the JWT cookie, valid 2 hours)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: yanis@example.com
+                password:
+                  type: string
+                  minLength: 8
+                  example: motdepasse123
+      responses:
+        '200':
+          description: Logged in, `token` cookie set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Invalid'
+
+  /api/auth/disconnect:
+    post:
+      tags: [Auth]
+      summary: Log out (clears the JWT cookie)
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the connected user
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Connected user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ---------- Rencontres ----------
+  /api/rencontres:
+    get:
+      tags: [Rencontres]
+      summary: List matches (with optional filters)
+      parameters:
+        - name: period
+          in: query
+          schema: { type: string }
+          description: Time period filter.
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [foot5, foot7, foot11]
+        - name: lat
+          in: query
+          schema: { type: number }
+          description: Latitude of the search center.
+        - name: lng
+          in: query
+          schema: { type: number }
+          description: Longitude of the search center.
+        - name: radius
+          in: query
+          schema: { type: number }
+          description: Search radius around lat/lng.
+      responses:
+        '200':
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rencontre'
+
+  /api/rencontres/organisateur/{id}:
+    get:
+      tags: [Rencontres]
+      summary: List matches organized by a user
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Matches organized by this user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rencontre'
+
+  /api/rencontres/{id}:
+    get:
+      tags: [Rencontres]
+      summary: Get a match by id
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Match details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rencontre'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/rencontres/create:
+    post:
+      tags: [Rencontres]
+      summary: Create a match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titre, lieu, format, date, time, latitude, longitude, organisateur_id]
+              properties:
+                titre:
+                  type: string
+                  minLength: 3
+                  maxLength: 100
+                  example: Foot du jeudi
+                lieu:
+                  type: string
+                  maxLength: 150
+                  example: Stade Charléty, Paris
+                format:
+                  type: string
+                  enum: [foot5, foot7, foot11]
+                date:
+                  type: string
+                  description: Future date.
+                  example: 2026-12-20
+                time:
+                  type: string
+                  example: '19:30'
+                description:
+                  type: string
+                  maxLength: 2000
+                  nullable: true
+                latitude:
+                  type: number
+                  minimum: -90
+                  maximum: 90
+                  example: 48.82
+                longitude:
+                  type: number
+                  minimum: -180
+                  maximum: 180
+                  example: 2.34
+                organisateur_id:
+                  type: integer
+                  example: 1
+      responses:
+        '201':
+          description: Match created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rencontre:
+                    $ref: '#/components/schemas/Rencontre'
+        '422':
+          $ref: '#/components/responses/Invalid'
+
+  /api/rencontres/{id}/cancel:
+    put:
+      tags: [Rencontres]
+      summary: Cancel a match
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Match cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Match cancelled successfully
+                  rencontre:
+                    $ref: '#/components/schemas/Rencontre'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ---------- Registration ----------
+  /api/registration/me:
+    get:
+      tags: [Registration]
+      summary: List matches the connected user is registered to
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Matches of the connected user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rencontre'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/registration/{id}:
+    post:
+      tags: [Registration]
+      summary: Register the connected user to a match
+      description: "`id` is the match id."
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '201':
+          description: Registered
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Registration]
+      summary: Unregister the connected user from a match
+      description: "`id` is the match id."
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Unregistered
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ---------- Utilisateur ----------
+  /api/utilisateur/{id}:
+    get:
+      tags: [Utilisateur]
+      summary: Get a user profile
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Utilisateur]
+      summary: Update a user profile (all fields required)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pseudo, email, style, avatar_id]
+              properties:
+                pseudo: { type: string, example: yanis }
+                email: { type: string, example: yanis@example.com }
+                style: { type: string, example: Milieu }
+                avatar_id: { type: integer, example: 3 }
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Missing body or argument(s)
+        '404':
+          $ref: '#/components/responses/NotFound'

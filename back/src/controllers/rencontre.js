@@ -129,7 +129,7 @@ export async function create(req, res) {
     format: body.format.trim().toLowerCase(),
     date_heure: new Date(`${body.date} ${body.time}`),
     description: body.description?.trim() || null,
-    organisateur_id: body.organisateur_id,
+    organisateur_id: req.user.id,
     latitude: Number(body.latitude),
     longitude: Number(body.longitude),
   });

@@ -9,7 +9,6 @@ import { createRencontre } from '../../api/rencontres';
 import { useToast } from '../ToastNotification/useToast';
 
 import formStyles from '../../form.module.css';
-import { useAuth } from '../../context/useAuth';
 import Field from '../Field/Field';
 
 export default function CreateDrawer({
@@ -23,7 +22,6 @@ export default function CreateDrawer({
   const [cityValue, setCityValue] = useState([]);
   const formRef = useRef(null);
   const toast = useToast();
-  const { user } = useAuth();
 
   const stickyFooter = (
     <Button
@@ -43,7 +41,6 @@ export default function CreateDrawer({
     data.lieu = cityValue[0];
     data.longitude = Number(cityValue[1]);
     data.latitude = Number(cityValue[2]);
-    data.organisateur_id = user.id;
 
     try {
       await createRencontre(data);
