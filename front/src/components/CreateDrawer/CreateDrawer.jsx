@@ -9,7 +9,6 @@ import { createRencontre } from '../../api/rencontres';
 import { useToast } from '../ToastNotification/useToast';
 
 import formStyles from '../../form.module.css';
-import { useAuth } from '../../context/useAuth';
 import Field from '../Field/Field';
 
 export default function CreateDrawer({
