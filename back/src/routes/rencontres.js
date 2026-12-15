@@ -8,6 +8,6 @@ router.get("/", rencontreController.getAll);
 router.get("/organisateur/:id", rencontreController.getOrganizedByUserId);
 router.get("/:id", rencontreController.getById);
 router.post("/create", auth, rencontreController.create);
-router.put("/:id/cancel", rencontreController.cancelById);
+router.put("/:id/cancel", auth, rencontreController.cancelById);
 
 export default router;

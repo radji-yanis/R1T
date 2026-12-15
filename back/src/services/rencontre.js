@@ -1,7 +1,7 @@
 import * as rencontreModel from "../models/rencontre.js";
 import * as inscriptionModel from "../models/registration.js";
 import { httpError } from "../utils/httpError.js";
-
+import { cancelById } from "../models/rencontre.js";
 const validFormats = ["foot5", "foot7", "foot11"];
 const validPeriod = ["jour", "semaine", "mois"];
 
@@ -86,17 +86,29 @@ export const getById = async (id) => {
   return { ...rencontre, inscrits };
 };
 
-export const cancelById = async (id) => {
-  if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+export const cancelMatchById = async (matchId, userId) => {
+  const match = await rencontreModel.getById(matchId);
+
+   if (!Number.isInteger(Number(matchId)) || Number(matchId) <= 0) {
     throw httpError(400, "Invalid match id");
   }
+  
+  if (!match) {
+    const error = new Error('Match introuvable');
+    error.statusCode = 404;
+    throw error;
+  }
 
-  const rencontre = await rencontreModel.cancelById(id);
+  if (match.organisateur_id !== userId) {
+    const error = new Error("Tu n'as pas le droit d'annuler ce match");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const rencontre = await rencontreModel.cancelById(matchId);
   if (!rencontre) {
     throw httpError(404, "Match not found or already cancelled");
   }
-
-  return rencontre;
 };
 
 export async function create(data) {
