@@ -1,26 +1,22 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import * as User from "../models/utilisateur.js";
+import * as User from "../models/user.js";
 import { ErrorHttp } from "../errors.js";
 
 const HASH_COUNT = 10;
 
-export async function register({
-  email,
-  pseudo,
-  password,
-}) {
+export async function register({ email, pseudo, password }) {
   const pseudoExist = await User.findByPseudo(pseudo);
   if (pseudoExist) {
     throw new ErrorHttp(409, "Un compte existe déjà avec ce pseudo", {
-      pseudo: "Un compte existe déjà avec ce pseudo"
+      pseudo: "Un compte existe déjà avec ce pseudo",
     });
   }
 
   const userExist = await User.findByEmail(email);
   if (userExist) {
     throw new ErrorHttp(409, "Un compte existe déjà avec cet email", {
-      email: "Un compte existe déjà avec cet email"
+      email: "Un compte existe déjà avec cet email",
     });
   }
 
@@ -35,7 +31,7 @@ export async function register({
   } catch (error) {
     if (error.code === "23505") {
       throw new ErrorHttp(409, "Un compte existe déjà avec cet email", {
-        email: "Un compte existe déjà avec cet email"
+        email: "Un compte existe déjà avec cet email",
       });
     }
     throw error;

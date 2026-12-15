@@ -7,11 +7,10 @@ import YAML from "yaml";
 import { handleErrors } from "./middlewares/errors.js";
 
 import rencontreRoutes from "./routes/rencontres.js";
-import utilisateurRoutes from "./routes/utilisateur.js";
+import { userRouter } from "./routes/user.js";
 import { registrationRouter } from "./routes/registration.js";
 import { authRouter } from "./routes/auth.js";
 import helmet from "helmet";
-
 
 const openapi = YAML.parse(fs.readFileSync("./docs/openapi.yaml", "utf8"));
 const app = express();
@@ -28,7 +27,7 @@ app.use(
 app.use(cookieParser());
 
 app.use("/api/rencontres", rencontreRoutes);
-app.use("/api/utilisateur", utilisateurRoutes);
+app.use("/api/user", userRouter);
 app.use("/api/registration", registrationRouter);
 app.use("/api/auth", authRouter);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));

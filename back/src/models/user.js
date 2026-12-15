@@ -13,13 +13,13 @@ export const getById = async (id) => {
   return rows[0] ?? null;
 };
 
-export const updateById = async (id, pseudo, email, style, avatar_id) => {
+export const updateById = async (id, style, avatar_id) => {
   const { rows } = await pool.query(
     `UPDATE utilisateur
-         SET pseudo = $2, email = $3, style = $4, avatar_id = $5
+         SET style = $2, avatar_id = $3
          WHERE id = $1
-         RETURNING id, pseudo, avatar_id, style, email`,
-    [id, pseudo, email, style, avatar_id],
+         RETURNING id, pseudo, avatar_id, style`,
+    [id, style, avatar_id],
   );
 
   return rows[0];
@@ -49,11 +49,7 @@ export async function findById(id) {
   return rows[0] ?? null;
 }
 
-export async function create({
-  email,
-  pseudo,
-  hashedPassword,
-}) {
+export async function create({ email, pseudo, hashedPassword }) {
   const { rows } = await pool.query(
     `INSERT INTO utilisateur (email, pseudo, mot_de_passe_hash)
      VALUES ($1, $2, $3)

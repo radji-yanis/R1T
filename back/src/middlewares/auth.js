@@ -11,6 +11,6 @@ export function auth(req, res, next) {
     req.user = { id: content.sub };
     next();
   } catch {
-    throw new ErrorHttp(401, "Session expiré ou invalide");
+    throw new ErrorHttp(401, "Session expirée ou invalide");
   }
 }
