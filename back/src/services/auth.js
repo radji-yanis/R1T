@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import * as User from "../models/user.js";
 import { ErrorHttp } from "../errors.js";
+import { logger } from "../utils/logger.js";
 
 const HASH_COUNT = 10;
 
@@ -40,23 +41,25 @@ export async function register({ email, pseudo, password }) {
 
 export async function connect({ email, password }) {
   const user = await User.findByEmail(email);
-  const ERROR = "Email ou mot de passe incorrect"
+  const ERROR = "Email ou mot de passe incorrect";
   if (!user) {
     throw new ErrorHttp(401, ERROR, {
       email: ERROR,
-      password: ERROR
+      password: ERROR,
     });
   }
   const matchingPassword = await bcrypt.compare(
     password,
     user.mot_de_passe_hash,
   );
+  
   if (!matchingPassword) {
     throw new ErrorHttp(401, ERROR, {
       password: ERROR,
-      email: ERROR
-    } );
+      email: ERROR,
+    });
   }
+
   const token = jwt.sign(
     {
       sub: user.id,

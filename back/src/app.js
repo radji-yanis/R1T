@@ -32,6 +32,13 @@ app.use("/api/registration", registrationRouter);
 app.use("/api/auth", authRouter);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 
+app.get("/test-error", (req, res, next) => {
+  const err = new Error("Test de mon logger.error");
+  err.status = 500;
+  err.details = "Détail supplémentaire pour vérifier le log";
+  next(err); // Envoie directement dans ton middleware d'erreur
+});
+
 app.use((req, res) => res.status(404).json({ erreur: "Route inconnue" }));
 app.use(handleErrors); // toujours en dernier
 
